@@ -1,0 +1,16 @@
+{{ define "main" }}
+<div class="wrap"><article class="page">
+  {{ with .Params.tags }}<div>{{ range . }}<a class="pill" href="{{ printf "tags/%s/" (. | urlize) | relURL }}">{{ . }}</a>{{ end }}</div>{{ end }}
+  <h1{{ if .Params.tags }} style="margin-top:14px"{{ end }}>{{ .Title }}</h1>
+  {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
+  {{ if not .Date.IsZero }}<div class="meta"><span>{{ .Date.Format "January 2, 2006" }}</span><span>{{ .ReadingTime }} min read</span></div>{{ end }}
+  {{ if .Params.toc }}<details class="toc"><summary>On this page</summary>{{ .TableOfContents }}</details>{{ end }}
+  <div class="body">{{ .Content }}</div>
+  {{ if eq .Section "posts" }}
+  <div class="pn">
+    <div>{{ with .PrevInSection }}<small>Older</small><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</div>
+    <div style="text-align:right">{{ with .NextInSection }}<small>Newer</small><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</div>
+  </div>
+  {{ end }}
+</article></div>
+{{ end }}

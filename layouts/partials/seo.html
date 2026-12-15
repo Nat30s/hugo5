@@ -1,0 +1,33 @@
+{{- $abs := hasPrefix site.BaseURL "http" -}}
+{{- $isPost := and .IsPage (eq .Section "posts") -}}
+{{- $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) -}}
+{{- $desc := or .Description site.Params.description -}}
+{{- $author := or .Params.author site.Params.author -}}
+{{- $img := or .Params.cover site.Params.ogImage -}}
+{{- $imgURL := "" -}}
+{{- if and $img (not (strings.HasSuffix (lower $img) ".svg")) -}}{{- $imgURL = $img | strings.TrimPrefix "/" | absURL -}}{{- end -}}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+{{ with $author }}<meta name="author" content="{{ . }}">{{ end }}
+{{ if .Params.noindex }}<meta name="robots" content="noindex, nofollow">{{ end }}
+{{ if $abs }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:type" content="{{ if $isPost }}article{{ else }}website{{ end }}">
+<meta property="og:locale" content="{{ site.LanguageCode | default "en" }}">
+{{ if $abs }}<meta property="og:url" content="{{ .Permalink }}">{{ if $imgURL }}<meta property="og:image" content="{{ $imgURL }}">{{ end }}{{ end }}
+<meta name="twitter:card" content="{{ if and $abs $imgURL }}summary_large_image{{ else }}summary{{ end }}">
+{{ with site.Params.twitterHandle }}<meta name="twitter:site" content="@{{ strings.TrimPrefix "@" . }}">{{ end }}
+{{ if and $isPost (not .Date.IsZero) }}<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ range .Params.tags }}<meta property="article:tag" content="{{ . }}">{{ end }}{{ end }}
+{{ with site.Params.googleSiteVerification }}<meta name="google-site-verification" content="{{ . }}">{{ end }}
+{{ if $abs }}
+{{- $ld := dict "@context" "https://schema.org" -}}
+{{- if $isPost -}}
+{{- $ld = merge $ld (dict "@type" "Article" "headline" .Title "description" $desc "datePublished" (.Date.Format "2006-01-02") "mainEntityOfPage" .Permalink "author" (dict "@type" "Person" "name" (or $author site.Title))) -}}
+{{- if $imgURL }}{{ $ld = merge $ld (dict "image" $imgURL) }}{{ end -}}
+{{- else if .IsHome -}}
+{{- $ld = merge $ld (dict "@type" "WebSite" "name" site.Title "url" site.Home.Permalink) -}}
+{{- end -}}
+{{- if $ld.headline }}<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>{{ else if $ld.name }}<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>{{ end }}
+{{ end }}

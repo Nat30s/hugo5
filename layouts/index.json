@@ -1,0 +1,2 @@
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+[{{ range $i, $p := $posts }}{{ if $i }},{{ end }}{{ dict "title" $p.Title "url" $p.RelPermalink "description" $p.Description "date" ($p.Date.Format "Jan 2, 2006") "category" $p.Params.category "tags" $p.Params.tags "content" ($p.Plain | truncate 4000) | jsonify }}{{ end }}]

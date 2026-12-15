@@ -1,0 +1,11 @@
+{{ define "main" }}
+<div class="wrap">
+  <div class="page">
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
+  </div>
+  {{ $p := .Paginate (.Pages.ByDate.Reverse) 20 }}
+  {{ range $p.Pages }}{{ partial "row.html" . }}{{ end }}
+  {{ template "_internal/pagination.html" . }}
+</div>
+{{ end }}
