@@ -1,5 +1,0 @@
-<div class="row">
-  <span class="d">{{ .Date.Format "Jan 2, 2006" }}</span>
-  <a class="t" href="{{ .RelPermalink }}">{{ .Title }}</a>
-  {{ with .Params.category }}<a class="c" href="{{ printf "category/%s/" (. | urlize) | relURL }}">{{ . }}</a>{{ end }}
-</div>

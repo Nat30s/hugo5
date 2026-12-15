@@ -1,2 +1,0 @@
-User-agent: *
-{{ if hasPrefix site.BaseURL "http" }}Sitemap: {{ "sitemap.xml" | absURL }}{{ end }}
